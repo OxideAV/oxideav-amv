@@ -31,7 +31,7 @@ cargo-fuzz = true
 # attacker-claimed header / chunk-size field.
 [dependencies]
 libfuzzer-sys = "0.4"
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 
 [dependencies.oxideav-amv]
 path = ".."
