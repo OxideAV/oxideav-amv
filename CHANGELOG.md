@@ -6,6 +6,12 @@ to [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.0.13](https://github.com/OxideAV/oxideav-amv/compare/v0.0.12...v0.0.13) - 2027-01-01
+
+### Other
+
+- isolate AMV reference inputs across concurrent decodes
+
 ## [0.0.12](https://github.com/OxideAV/oxideav-amv/compare/v0.0.11...v0.0.12) - 2026-12-27
 
 ### Other
