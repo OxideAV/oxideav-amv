@@ -17,6 +17,8 @@ categories = ["multimedia::encoding", "multimedia"]
 oxideav-core = "0.3"
 
 [dev-dependencies]
+tempfile = "3"
+
 # Round 289 (depth-mode benchmarks): Criterion drives four self-contained
 # bench binaries under `benches/` that A/B the container demux / index /
 # seek / mux hot paths. Every bench input is synthesised in-bench through

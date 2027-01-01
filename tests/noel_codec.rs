@@ -149,9 +149,8 @@ fn noel_audio_wav_validated_by_ffprobe() {
     for &s in &pcm {
         wav.extend_from_slice(&s.to_le_bytes());
     }
-    let dir = std::env::temp_dir().join("oxideav_amv_noel_codec");
-    std::fs::create_dir_all(&dir).expect("temp dir");
-    let wav_path = dir.join("noel_audio.wav");
+    let dir = tempfile::tempdir().expect("temp dir");
+    let wav_path = dir.path().join("noel_audio.wav");
     std::fs::write(&wav_path, &wav).expect("write wav");
 
     let probe = |entry: &str| -> String {
@@ -165,8 +164,8 @@ fn noel_audio_wav_validated_by_ffprobe() {
                 entry,
                 "-of",
                 "default=noprint_wrappers=1:nokey=1",
-                wav_path.to_str().unwrap(),
             ])
+            .arg(&wav_path)
             .output()
             .expect("ffprobe runs");
         assert!(out.status.success(), "ffprobe accepted the WAV");
@@ -247,24 +246,19 @@ fn noel_sampled_frames_match_black_box_reference_decoder() {
     }
     let (header, video, _) = split_payloads(&path);
 
-    let dir = std::env::temp_dir().join("oxideav_amv_noel_codec");
-    std::fs::create_dir_all(&dir).expect("temp dir");
+    let dir = tempfile::tempdir().expect("temp dir");
 
     // The trace's cross-profile subsampling table samples frames
     // 0 / 5 / 500; add a late frame for coverage.
     for &idx in &[0usize, 5, 500, 2900] {
         let jpeg = reconstruct_jpeg_from_payload(&header, &video[idx])
             .expect("frame reconstructs to a conforming JPEG");
-        let in_path = dir.join("ref_frame.jpg");
+        let in_path = dir.path().join("ref_frame.jpg");
         std::fs::write(&in_path, &jpeg).expect("write jpeg");
         let out = if use_djpeg {
-            Command::new("djpeg")
-                .args(["-pnm", in_path.to_str().unwrap()])
-                .output()
+            Command::new("djpeg").arg("-pnm").arg(&in_path).output()
         } else {
-            Command::new("magick")
-                .args([in_path.to_str().unwrap(), "ppm:-"])
-                .output()
+            Command::new("magick").arg(&in_path).arg("ppm:-").output()
         }
         .expect("validator runs");
         assert!(

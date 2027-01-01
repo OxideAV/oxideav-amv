@@ -129,9 +129,8 @@ fn comedian_audio_decodes_to_pcm_validated_by_ffprobe() {
         return;
     }
 
-    let dir = std::env::temp_dir().join("oxideav_amv_decode_audio_pcm");
-    std::fs::create_dir_all(&dir).unwrap();
-    let wav = dir.join("comedian_audio.wav");
+    let dir = tempfile::tempdir().unwrap();
+    let wav = dir.path().join("comedian_audio.wav");
     write_wav_mono16(&wav, &pcm, sample_rate);
 
     // Black-box cross-check: an independent decoder must agree on the

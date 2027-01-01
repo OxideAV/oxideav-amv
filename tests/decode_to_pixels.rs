@@ -242,18 +242,13 @@ fn find_decoder() -> Option<JpegDecoder> {
 /// Decode `jpeg` to a `P6` PPM raster via the chosen black-box binary.
 /// Returns `Err` (with the validator's stderr) on a non-clean decode.
 fn decode_to_raster(dec: JpegDecoder, jpeg: &[u8]) -> Result<Raster, String> {
-    let dir = std::env::temp_dir().join("oxideav_amv_decode_to_pixels");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let in_path = dir.join("frame.jpg");
+    let dir = tempfile::tempdir().map_err(|e| e.to_string())?;
+    let in_path = dir.path().join("frame.jpg");
     std::fs::write(&in_path, jpeg).map_err(|e| e.to_string())?;
 
     let out = match dec {
-        JpegDecoder::Djpeg => Command::new("djpeg")
-            .args(["-pnm", in_path.to_str().unwrap()])
-            .output(),
-        JpegDecoder::Magick => Command::new("magick")
-            .args([in_path.to_str().unwrap(), "ppm:-"])
-            .output(),
+        JpegDecoder::Djpeg => Command::new("djpeg").arg("-pnm").arg(&in_path).output(),
+        JpegDecoder::Magick => Command::new("magick").arg(&in_path).arg("ppm:-").output(),
     }
     .map_err(|e| e.to_string())?;
 
